@@ -1,0 +1,200 @@
+/* Розгортання головної сцени на ширину вікна. Меню лишається доступним. */
+body.front{--mast:83px}
+.front .mast{position:sticky;top:0}
+.front main.wrap{width:100%;padding-top:0}
+.front :is(#practice,#lessons){scroll-margin-top:var(--mast)}
+.journey{position:relative;background:#e6f3ff}
+.stage{
+    position:relative;overflow:hidden;isolation:isolate;
+    min-height:510px;height:calc(100vh - var(--mast));height:calc(100svh - var(--mast));
+    max-height:1000px;--light:#0c1c39;--blue:#154fed;--on-image:#142648;
+}
+.journey.pinned:after{content:'';display:block;height:clamp(850px,150svh,1600px)}
+.pinned .stage{position:sticky;top:var(--mast)}
+.stage-inner{position:relative;height:100%;display:grid;align-items:center;padding-bottom:5vh}
+.scene{grid-area:1/1;width:min(49%,600px);color:var(--light)}
+.scene[inert]{opacity:0;pointer-events:none;user-select:none}
+.scene:nth-child(2){justify-self:end;width:min(45%,550px);--light:white;--blue:#8ce4ff}
+.scene:nth-child(3){--light:#301932;--blue:#9b3c1d}
+.scene :is(h1,h2){
+    font-size:clamp(64px,min(7.7vw,13.2svh),120px);
+    font-weight:770;line-height:.99;letter-spacing:-.055em;
+}
+.scene h2{font-size:clamp(50px,min(6.65vw,11.7svh),98px)}
+.scene :is(h1,h2) span{color:var(--blue)}
+.scene p{
+    max-width:27em;margin:clamp(18px,3vh,30px) 0 clamp(22px,3.9vh,37px);
+    font-size:clamp(16px,1.36vw,20px);font-weight:470;line-height:1.55;
+    color:inherit;letter-spacing:-.018em;text-wrap:pretty;
+}
+.scene :is(.btn,.secondary){min-height:52px;padding-inline:22px;border-radius:30px}
+.scene .secondary{color:#172943;background:#ffffffea;border-color:#d0dcedaa;box-shadow:0 2px 13px #21426c09}
+.scene .secondary:hover{color:#124fe8;background:white}
+.scene .btn{box-shadow:0 6px 18px #2154d52b}
+.scene:nth-child(3) .btn{background:#301932;box-shadow:0 6px 18px #35183023}
+.scene:nth-child(3) .btn:hover{background:#532d45}
+.scene a:focus-visible,.playbar button:focus-visible{outline-color:currentColor}
+.landscape,.landscape img,.haze,.haze:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.landscape{z-index:-1}
+.landscape img{object-fit:cover;object-position:74% 50%;user-select:none}
+.landscape .night,.landscape .dawn{opacity:0}
+.landscape .night{object-position:23% 50%}
+.haze{
+    background:linear-gradient(90deg,#f1f9fffa,#eff8ffdf 22%,#ecf7ff91 38%,transparent 61%);
+    opacity:var(--day,1);
+}
+.haze:after{content:'';background:linear-gradient(90deg,#ffeedff5,#fff0decb 28%,transparent 62%);opacity:var(--dawn,0)}
+.dark .haze,.dark .haze:after{background:linear-gradient(90deg,#06172efa 0%,#0a1c39e3 27%,#12295600 69%)}
+.dark .scene{--light:#fff;--blue:#99bdff}
+.dark .stage{background-color:#09172d}
+.dark .scene:nth-child(3){--blue:#ffbc97}
+.dark .stage,.stage[data-current="1"]{--on-image:white}
+.stage[data-current="2"] .meter{color:#3b2236}
+.dark .stage[data-current="2"] .meter{color:white}
+
+/* Кнопки перемикають ті ж сцени, що й колесо миші. */
+.playbar{
+    position:absolute;inset:auto 0 clamp(22px,5.5vh,60px);align-items:center;
+    display:none;gap:28px;color:var(--on-image);transition:color .45s;
+}
+.ready .playbar,.meter,.arrows,.down{display:flex;align-items:center}
+.meter{font-size:13px;font-weight:550;gap:13px;font-variant-numeric:tabular-nums}
+.meter strong{font-size:20px;font-weight:680;letter-spacing:-.04em}
+.meter span{width:clamp(78px,9vw,150px);height:2px;background:color-mix(in srgb,currentColor 24%,transparent)}
+.meter i{display:block;width:100%;height:100%;background:currentColor;transform:scaleX(.3333);transform-origin:left}
+.down{font-size:14px;gap:6px;font-weight:550;padding-block:9px}
+.down .ic{width:18px}
+.arrows{margin-left:auto;gap:9px}
+.arrows button{
+    border:1px solid #fff9;border-radius:50%;width:48px;height:48px;
+    color:#0e1d36;background:#fffffff0;display:grid;place-items:center;box-shadow:0 3px 15px #081e4d20;
+}
+.arrows button[aria-disabled=true]{background:#fff9;color:#35415a;cursor:default}
+.arrows button:not([aria-disabled=true]):hover{transform:translateY(-2px);background:#fff;color:var(--brand)}
+.arrows button:focus-visible{outline:3px solid #2365eb;box-shadow:0 0 0 7px white}
+.arrows .ic{width:22px;height:22px}
+
+/* Оптика. Контур працює й без доступу до WebGL. */
+.optic{
+    --radius:min(15vw,29vh);position:absolute;left:0;top:0;
+    width:calc(2 * var(--radius));aspect-ratio:1;transform:translate(calc(72vw - 50%),calc(40svh - 50%));
+}
+.optic canvas,.simple-glass,.network{position:absolute;width:100%;height:100%;inset:0}
+.optic canvas{inset:-65%;max-width:none;width:230%;height:230%;display:none}
+.optic.three-d canvas{display:block}
+.optic.three-d .simple-glass{display:none}
+.simple-glass{
+    border-radius:50%;border:calc(var(--radius) * .088) solid #2566f4;
+    background:linear-gradient(135deg,#ffffff87 3%,transparent 40%,#81d7ff3b 90%);
+    box-shadow:inset 0 0 0 2px #fff9,inset 0 0 22px #603cf8,0 0 0 2px #d3f4ff,0 7px 26px #062d9060;
+}
+.simple-glass:after{
+    content:'';position:absolute;top:79%;left:82%;width:62%;height:18%;border-radius:40% 99px 99px 40%;
+    background:linear-gradient(#071b69,#78dcff 14%,#1968ff 39%,#00208c 85%,#9defff);transform:rotate(39deg);transform-origin:0 50%
+}
+.glint{
+    position:absolute;top:17%;left:15%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);
+    background:radial-gradient(closest-side,white 0%,#fffefbbd 11%,#a4d9ff5c 43%,transparent),
+      radial-gradient(closest-side,white 0%,transparent 85%) center / 100% 5% no-repeat,
+      radial-gradient(closest-side,white 0%,transparent 85%) center / 5% 100% no-repeat;
+}
+.network{opacity:0;filter:drop-shadow(0 0 5px #57ceff)}
+.network path{stroke-dasharray:1;stroke-dashoffset:1}
+.peak{
+    position:absolute;top:42%;left:50%;transform:translate(-50%,-100%);
+    border:1px solid #ffffffbf;background:#fffef4f0;color:#351932;border-radius:13px;
+    text-align:center;min-width:42%;line-height:1.3;font-size:clamp(12px,calc(var(--radius)*.086),19px);
+    padding:.5em 1em;box-shadow:0 7px 30px #61251d26;opacity:0
+}
+.peak span{display:block;font-size:.84em;font-weight:560}
+.peak:after,.peak:before{content:'';position:absolute;top:100%;background:white;left:50%;transform:translateX(-50%)}
+.peak:after{height:calc(.16 * var(--radius));width:2px}
+.peak:before{top:calc(100% + .16 * var(--radius) - 4px);width:9px;height:9px;box-shadow:0 0 0 6px #ffffff65;border-radius:50%}
+
+@media (max-width:1030px){
+    .scene .button-row{gap:8px}
+    .scene :is(.btn,.secondary){font-size:14px;padding-inline:15px;min-height:46px}
+    .scene :is(h1,h2){font-size:6.8vw}
+    .scene h2{font-size:6.4vw}
+    .scene p{font-size:16px}
+}
+@media (max-width:960px){body.front{--mast:71px}}
+@media (max-width:880px){
+    .scene .secondary .ic{display:none}
+}
+@media (max-width:767px){
+    body.front{--mast:67px}
+    .stage{min-height:585px;background:#eaf5ff}
+    .stage-inner{align-items:start;padding:clamp(21px,4.2svh,54px) 0 0}
+    .scene,.scene:nth-child(2){width:100%;justify-self:start}
+    .scene :is(h1,h2){font-size:clamp(40px,min(12.7vw,7.8svh),66px);line-height:1}
+    .scene p{font-size:clamp(14px,3.8vw,17px);line-height:1.44;max-width:32em;margin:14px 0 17px}
+    .scene :is(.btn,.secondary){font-size:14px;padding:10px 15px;min-height:42px;gap:6px}
+    .scene .ic{width:17px}
+    .landscape{top:auto;height:58%;--sky:#eaf5ff}
+    .landscape img{object-position:84% 50%}
+    .landscape .night{object-position:14% 50%}
+    .haze,.haze:after,.dark .haze,.dark .haze:after{background:linear-gradient(var(--sky),transparent 32%);opacity:1}
+    .haze:after,.dark .haze:after{top:auto;bottom:0;height:33%;background:linear-gradient(transparent,#091128ac)}
+    .optic{--radius:min(25vw,13vh);transform:translate(calc(46vw - 50%),calc(23svh - 50%))}
+    .playbar{bottom:18px;gap:13px}
+    .playbar .meter,.playbar .down,.stage[data-current="2"] .meter{color:white;text-shadow:0 1px 4px #0f224abd}
+    .meter{gap:8px;font-size:12px}
+    .meter strong{font-size:17px}
+    .meter span{width:15vw}
+    .down{font-size:12px;gap:1px}
+    .down .ic{width:16px}
+    .arrows{gap:7px}
+    .arrows button{width:41px;height:41px}
+    .arrows .ic{width:19px;height:19px}
+    .peak{padding:.33em .64em;border-radius:10px}
+}
+@media (max-width:390px){
+    .scene :is(.btn,.secondary){font-size:13px;padding-inline:12px}
+    .playbar{gap:8px}
+}
+@media (max-width:355px){
+    .scene :is(.btn,.secondary){font-size:12px;padding-inline:11px}
+    .scene :is(.btn,.secondary) .ic{display:none}
+    .arrows{gap:4px}
+    .meter span{width:11vw}
+}
+
+/* Поява заголовків, обкладинок і елементів меню. */
+@keyframes arrive{
+    from{opacity:0;translate:0 26px}
+    to{opacity:1;translate:0 0}
+}
+@keyframes openTitle{
+    from{opacity:0;translate:0 38px;clip-path:inset(0 0 42% 0)}
+    to{opacity:1;translate:0 0;clip-path:inset(-6% -3% -9% -3%)}
+}
+@keyframes showBar{from{scale:0 1}to{scale:1 1}}
+@keyframes blinkArrow{0%,100%{translate:0 0}50%{translate:0 4px}}
+@keyframes turnIcon{from{rotate:-68deg;scale:.7}to{rotate:0;scale:1}}
+@keyframes openMenu{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference) {
+    .detail .wide-cover{animation:arrive .52s cubic-bezier(.2,.72,.18,1) backwards}
+    .detail .booking{animation:arrive .48s .06s cubic-bezier(.2,.72,.18,1) backwards}
+    .scene h1{animation:openTitle .84s cubic-bezier(.16,.75,.2,1) backwards}
+    .scene:first-child p{animation:arrive .75s .12s cubic-bezier(.18,.78,.22,1) backwards}
+    .scene:first-child .button-row{animation:arrive .68s .21s cubic-bezier(.18,.78,.22,1) backwards}
+    .down .ic{animation:blinkArrow 1.25s 3 ease-in-out}
+    .profile[open] .profile-list,.main-menu.is-open,.steps details[open] p{animation:openMenu .24s ease-out}
+    #theme-toggle .ic{animation:turnIcon .34s ease-out}
+    .steps .ic:last-child{transition:transform .3s}
+    .bar progress,.booking progress{transform-origin:left;animation:showBar .85s cubic-bezier(.16,.66,.23,1) backwards}
+    .lesson .cover:after{
+        content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-150%) skew(-23deg);
+        background:linear-gradient(90deg,transparent,#fff5,transparent);
+    }
+    .lesson:hover .cover:after{transform:translateX(140%) skew(-23deg);transition:transform .8s}
+    .lesson:hover .cover img{transform:scale(1.067)}
+    .lesson .cover img{transition:transform .76s cubic-bezier(.24,.66,.32,1)}
+    .brand img{transition:transform .48s cubic-bezier(.24,.72,.24,1.45)}
+    .brand:hover img{transform:rotate(-22deg) scale(1.065)}
+    .btn:active,.secondary:active,.arrows button:active{scale:.97}
+}
+@media(prefers-reduced-motion:reduce) {
+    .lesson:hover,.lesson:hover img,.arrows button:not([aria-disabled=true]):hover{transform:none!important}
+}
