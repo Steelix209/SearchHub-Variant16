@@ -2,6 +2,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{CatalogController, AuthController, ApplicationController, AdminController};
 Route::get('/', [CatalogController::class,'home'])->name('home');
+Route::get('/SearchHub-Horizon.html', [CatalogController::class,'home'])->name('horizon');
+Route::get('/classic', [CatalogController::class,'classic'])->name('classic.home');
 Route::get('/items', [CatalogController::class,'index'])->name('items.index');
 Route::get('/items/{item}', [CatalogController::class,'show'])->name('items.show');
 Route::view('/resources','resources')->name('resources');

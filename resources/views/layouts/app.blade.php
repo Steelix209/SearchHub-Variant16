@@ -10,7 +10,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body @if(request()->routeIs('home')) class="front" @endif>
+<body @if(request()->routeIs('classic.home')) class="front" @endif>
 <a class="skip" href="#main">До вмісту</a>
 <header class="mast">
     <div class="wrap head-row">

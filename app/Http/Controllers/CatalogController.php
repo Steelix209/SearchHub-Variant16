@@ -3,7 +3,9 @@ namespace App\Http\Controllers;
 use App\Models\{Item,Category};
 use Illuminate\Http\Request;
 class CatalogController extends Controller {
- public function home(){ $items=Item::published()->where('starts_at','>',now())->with('category')->withCount('activeApplications')->orderBy('starts_at')->limit(3)->get(); return view('home',compact('items')); }
+ private function upcomingItems(){ return Item::published()->where('starts_at','>',now())->with('category')->withCount('activeApplications')->orderBy('starts_at')->limit(3)->get(); }
+ public function home(){ return view('horizon',['items'=>$this->upcomingItems()]); }
+ public function classic(){ return view('home',['items'=>$this->upcomingItems()]); }
  public function index(Request $request){
   $filters=$request->validate(['q'=>'nullable|string|max:150','category'=>'nullable|integer|exists:categories,id','from'=>'nullable|date_format:Y-m-d','to'=>'nullable|date_format:Y-m-d'.($request->filled('from')?'|after_or_equal:from':'')]);
   $query=Item::published()->with('category')->withCount('activeApplications');
